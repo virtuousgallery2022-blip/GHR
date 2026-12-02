@@ -193,6 +193,7 @@ p { color: var(--muted); }
 .gh2-field { display: grid; gap: 7px; }
 .gh2-field--full { grid-column: 1 / -1; }
 .gh2-field label { color: var(--forest); font-size: .8rem; font-weight: 700; }
+.gh2-optional { color: var(--muted); font-size: .85em; font-weight: 400; }
 .gh2-field input, .gh2-field select, .gh2-field textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 12px 13px; outline: 0; background: #fff; color: var(--ink); }
 .gh2-field textarea { min-height: 120px; resize: vertical; }
 .gh2-field input:focus, .gh2-field select:focus, .gh2-field textarea:focus { border-color: var(--ochre); box-shadow: 0 0 0 3px rgba(199,150,70,.15); }

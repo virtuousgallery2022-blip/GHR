@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = packageRoot;
 const siteRoot = path.resolve(process.env.SITE_ROOT || path.join(packageRoot, "dist"));
-const siteUrl = (process.env.SITE_URL || "https://goldenhutresort.com").replace(/\/+$/, "");
+const siteUrl = (process.env.SITE_URL || "https://golden-hut-resort-puranpur.virtuousgallery2022.chatgpt.site").replace(/\/+$/, "");
 const imageUrl = `${siteUrl}/assets/enhanced/hero-pool-enhanced.png`;
 
 const pages = [
@@ -17,29 +17,6 @@ const pages = [
   ["gallery.html", "/gallery/", "Golden Hut Resort Gallery", "See Golden Hut Resort rooms, pool, gardens and Pilibhit landscapes."],
   ["contact.html", "/contact/", "Contact Golden Hut Resort", "Contact Golden Hut Resort for room availability, safari planning and group stays."],
 ];
-
-const GOOGLE_TAG_ID = "GTM-W55DRQQG";
-
-const googleTag = `
-<!-- Google tag -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>`;
-
-function ensureGoogleTag(html) {
-  if (html.includes(GOOGLE_TAG_ID)) {
-    return html;
-  }
-
-  return html.replace(
-    /<head\b[^>]*>/i,
-    (head) => head + googleTag
-  );
-}
-
 
 const schema = (url, title, description, isHome) => ({
   "@context": "https://schema.org",
@@ -99,7 +76,6 @@ for (const [relativePath, route, title, description] of pages) {
   const seo = `\n<link rel="canonical" href="${canonical}">\n<meta property="og:type" content="website">\n<meta property="og:title" content="${title}">\n<meta property="og:description" content="${description}">\n<meta property="og:url" content="${canonical}">\n<meta property="og:image" content="${imageUrl}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${title}">\n<meta name="twitter:description" content="${description}">\n<meta name="twitter:image" content="${imageUrl}">\n<script type="application/ld+json" data-seo-schema>${JSON.stringify(schema(canonical, title, description, route === "/"))}</script>`;
   html = html.replace(/<meta name="description"[^>]*>/i, `<meta name="description" content="${description}">`).replace(/<img\b(?![^>]*\bdecoding=)[^>]*>/gi, (tag) => tag.replace(/\s*\/?>$/, ` decoding="async">`)).replace("</head>", `${seo}\n</head>`);
   html = html.replace(/(href="(?:\.\.\/)?(?:resort|safari|reserve|nearby|gallery|contact))\/index\.html"/g, "$1/\"");
-  html = ensureGoogleTag(html);
   await fs.writeFile(file, html);
 }
 

@@ -23,7 +23,8 @@ Replace the remote URL with your GitHub repository URL.
 2. In Netlify, choose **Add new site → Import an existing project**.
 3. Select the repository. Netlify will read `netlify.toml`.
 4. Confirm build command `npm run build` and publish directory `dist`.
-5. Add the server-only variables from `.env.example` before enabling the contact form.
+5. Create a database in **Data & Storage → Database**. Netlify will apply the migration in `netlify/database/migrations/` during deploy.
+6. Add `RATE_LIMIT_SALT` from `.env.example` as a server-only Netlify environment variable.
 
 The site will be available at:
 
@@ -35,11 +36,11 @@ The site will be available at:
 - `assets/` — all resort and Pilibhit images, grouped by purpose
 - `dist/` — generated Netlify publish folder; do not edit it manually
 - `netlify/functions/` — server-side contact form function
-- `supabase/migrations/` — database schema for contact inquiries
+- `netlify/database/migrations/` — Netlify Database schema for contact inquiries
 - `scripts/build.mjs` — copies the root website files to `dist/` and generates SEO files
-- `PRODUCTION.md` — deployment, Supabase, GA4 and Search Console notes
+- `PRODUCTION.md` — deployment, Netlify Database, GA4 and Search Console notes
 
-The enquiry form is wired for the Netlify Function, but it needs the Supabase variables in Netlify before it can store submissions.
+The enquiry form posts to `/.netlify/functions/contact`. The server-side function validates fields, blocks honeypot spam, rate-limits by a hashed IP address, and stores enquiries in Netlify Database. No database credential is placed in browser code.
 
 ## Image and research notes
 
