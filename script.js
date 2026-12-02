@@ -35,15 +35,17 @@ if ("IntersectionObserver" in window) {
 }
 
 document.querySelectorAll("[data-contact-form]").forEach((form) => {
-  const trap = document.createElement("input");
-  trap.type = "text";
-  trap.name = "website";
-  trap.tabIndex = -1;
-  trap.autocomplete = "off";
-  trap.setAttribute("aria-hidden", "true");
-  trap.style.position = "absolute";
-  trap.style.left = "-10000px";
-  form.appendChild(trap);
+  const trap = form.querySelector("input[name='website']") || document.createElement("input");
+  if (!trap.parentElement) {
+    trap.type = "text";
+    trap.name = "website";
+    trap.tabIndex = -1;
+    trap.autocomplete = "off";
+    trap.setAttribute("aria-hidden", "true");
+    trap.style.position = "absolute";
+    trap.style.left = "-10000px";
+    form.appendChild(trap);
+  }
 
   const status = document.createElement("p");
   status.className = "gh2-form-status";
@@ -65,13 +67,39 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
         body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) throw new Error(result.error || "We could not send the enquiry.");
+      if (!response.ok || !result.ok) {
+        const error = new Error(result.error || "We could not send the enquiry.");
+        error.status = response.status;
+        throw error;
+      }
       form.reset();
       status.textContent = result.message || "Thank you. Your enquiry has been sent.";
       status.className = "gh2-form-status is-success";
     } catch (error) {
-      status.textContent = `${error.message} You can call or WhatsApp +91 89547 97115.`;
-      status.className = "gh2-form-status is-error";
+      // Native Netlify Forms is the fallback if the database function is
+      // unavailable.  Keep rate-limit and validation errors visible instead
+      // of bypassing them with a second submission path.
+      if (!error.status || error.status >= 500) {
+        try {
+          const formData = new FormData(form);
+          formData.set("form-name", form.getAttribute("name") || "contact");
+          const fallback = await fetch("/", {
+            method: "POST",
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(formData).toString()
+          });
+          if (!fallback.ok) throw new Error("Netlify Forms fallback failed.");
+          form.reset();
+          status.textContent = "Thank you. Your enquiry has been received.";
+          status.className = "gh2-form-status is-success";
+        } catch {
+          status.textContent = `${error.message} You can call or WhatsApp +91 89547 97115.`;
+          status.className = "gh2-form-status is-error";
+        }
+      } else {
+        status.textContent = `${error.message} You can call or WhatsApp +91 89547 97115.`;
+        status.className = "gh2-form-status is-error";
+      }
     } finally {
       if (button) { button.disabled = false; button.innerHTML = originalLabel; }
     }

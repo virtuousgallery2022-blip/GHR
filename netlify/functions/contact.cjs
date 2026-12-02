@@ -27,8 +27,10 @@ const getDatabase = async () => {
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { ok: false, error: "Method not allowed." });
 
-  const { RATE_LIMIT_SALT } = process.env;
-  if (!RATE_LIMIT_SALT) return json(500, { ok: false, error: "The enquiry service is not configured yet." });
+  // RATE_LIMIT_SALT is preferred. If it is omitted, the server-only Netlify
+  // Database connection URL is used as a private fallback salt.
+  const rateLimitSalt = process.env.RATE_LIMIT_SALT || process.env.NETLIFY_DB_URL;
+  if (!rateLimitSalt) return json(500, { ok: false, error: "Create the Netlify Database and add RATE_LIMIT_SALT in Site configuration, then redeploy." });
 
   let input;
   try {
@@ -60,7 +62,7 @@ exports.handler = async (event) => {
 
   const headers = event.headers || {};
   const ip = (headers["x-nf-client-connection-ip"] || headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
-  const ipHash = crypto.createHash("sha256").update(`${RATE_LIMIT_SALT}:${ip}`).digest("hex");
+  const ipHash = crypto.createHash("sha256").update(`${rateLimitSalt}:${ip}`).digest("hex");
   const windowMinutes = Math.max(1, Number(process.env.RATE_LIMIT_WINDOW_MINUTES || 60));
   const maxRequests = Math.max(1, Number(process.env.RATE_LIMIT_MAX || 5));
   const since = new Date(Date.now() - windowMinutes * 60 * 1000).toISOString();

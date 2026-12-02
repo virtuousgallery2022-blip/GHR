@@ -24,7 +24,7 @@ Replace the remote URL with your GitHub repository URL.
 3. Select the repository. Netlify will read `netlify.toml`.
 4. Confirm build command `npm run build` and publish directory `dist`.
 5. Create a database in **Data & Storage → Database**. Netlify will apply the migration in `netlify/database/migrations/` during deploy.
-6. Add `RATE_LIMIT_SALT` from `.env.example` as a server-only Netlify environment variable.
+6. Add `RATE_LIMIT_SALT` from `.env.example` as a server-only Netlify environment variable. It is recommended, but the Function can fall back to Netlify's server-only database URL after the database is created.
 
 The site will be available at:
 
@@ -40,7 +40,7 @@ The site will be available at:
 - `scripts/build.mjs` — copies the root website files to `dist/` and generates SEO files
 - `PRODUCTION.md` — deployment, Netlify Database, GA4 and Search Console notes
 
-The enquiry form posts to `/.netlify/functions/contact`. The server-side function validates fields, blocks honeypot spam, rate-limits by a hashed IP address, and stores enquiries in Netlify Database. No database credential is placed in browser code.
+The enquiry form first posts to `/.netlify/functions/contact`. The server-side function validates fields, blocks honeypot spam, rate-limits by a hashed IP address, and stores enquiries in Netlify Database. If the database function is unavailable, the browser automatically falls back to native Netlify Forms, so submissions remain visible in the site's **Forms** tab. No database credential is placed in browser code.
 
 ## Image and research notes
 

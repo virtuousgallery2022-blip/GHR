@@ -9,9 +9,13 @@ The website is a buildless static HTML/CSS/JavaScript site. It is not Next.js, R
 1. Create a new Netlify site and connect this repository.
 2. Set the build command to `npm run build` and publish directory to `dist`. `netlify.toml` already contains these settings.
 3. In Netlify, open **Data & Storage → Database** and create a Netlify Database. Netlify automatically provides the database connection to Functions and applies migrations from `netlify/database/migrations/` during deploy.
-4. Add only `RATE_LIMIT_SALT` from `.env.example` in Netlify Site configuration. Do not commit `.env`, database URLs or passwords.
+4. Add `RATE_LIMIT_SALT` from `.env.example` in Netlify Site configuration. It is recommended for a stable, rotatable rate-limit salt; if omitted, the Function falls back to the server-only `NETLIFY_DB_URL`. Never commit `.env`, database URLs or passwords.
 5. Set `SITE_URL` to the final HTTPS Netlify URL or custom domain and redeploy. This generates canonical URLs, Open Graph URLs, `robots.txt` and `sitemap.xml`.
 6. Keep the Netlify Function deployed from `netlify/functions/contact.cjs`.
+
+## Netlify Forms fallback
+
+The contact form is declared with `data-netlify="true"` and is detected as the `contact` form. The browser tries the database Function first; if it returns a server error, the same enquiry is submitted to native Netlify Forms. View fallback submissions under the site's **Forms** tab. Do not disable form detection.
 
 ## Netlify Database contact form
 
