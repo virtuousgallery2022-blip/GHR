@@ -5,17 +5,19 @@ import { fileURLToPath } from "node:url";
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = packageRoot;
 const siteRoot = path.resolve(process.env.SITE_ROOT || path.join(packageRoot, "dist"));
-const siteUrl = (process.env.SITE_URL || "https://golden-hut-resort-puranpur.virtuousgallery2022.chatgpt.site").replace(/\/+$/, "");
+// Search Console is configured for the production domain. Keep the canonical
+// host aligned with it unless a preview build explicitly supplies SITE_URL.
+const siteUrl = (process.env.SITE_URL || "https://goldenhutresort.com").replace(/\/+$/, "");
 const imageUrl = `${siteUrl}/assets/enhanced/hero-pool-enhanced.png`;
 
 const pages = [
-  ["index.html", "/", "Golden Hut Resort near Pilibhit Tiger Reserve", "Stay at Golden Hut Resort near Puranpur: thatched cottages, a private pool, simple rooms and safari planning for Pilibhit Tiger Reserve."],
-  ["resort.html", "/resort/", "Stay at Golden Hut Resort", "See Golden Hut Resort rooms, cottages, gardens, pool and the two room choices: Standard and Premium."],
-  ["safari.html", "/safari/", "Pilibhit Safari Planning", "Plan a Pilibhit Tiger Reserve safari from Golden Hut Resort with clear, simple steps."],
-  ["reserve.html", "/reserve/", "Pilibhit Tiger Reserve Guide", "A simple guide to the forest, water, wildlife and travel ideas around Pilibhit Tiger Reserve."],
-  ["nearby.html", "/nearby/", "Nearby Places near Puranpur", "Explore Chuka Beach, Sharda Sagar, Bifurcation, Mahof and other nearby places around Pilibhit."],
-  ["gallery.html", "/gallery/", "Golden Hut Resort Gallery", "See Golden Hut Resort rooms, pool, gardens and Pilibhit landscapes."],
-  ["contact.html", "/contact/", "Contact Golden Hut Resort", "Contact Golden Hut Resort for room availability, safari planning and group stays."],
+  ["index.html", "/", "Golden Hut Resort Puranpur | Pilibhit Tiger Reserve", "Stay at Golden Hut Resort near Puranpur and Pilibhit Tiger Reserve. Enjoy thatched cottages, a pool, two room choices and safari planning."],
+  ["resort.html", "/resort/", "Golden Hut Resort Rooms near Pilibhit | Standard & Premium", "Compare Standard and Premium rooms at Golden Hut Resort near Pilibhit Tiger Reserve, with cottages, gardens and a private pool."],
+  ["safari.html", "/safari/", "Pilibhit Tiger Reserve Safari Planning | Golden Hut", "Plan a Pilibhit Tiger Reserve safari from Golden Hut Resort near Puranpur with simple steps and official booking guidance."],
+  ["reserve.html", "/reserve/", "Pilibhit Tiger Reserve near Puranpur | Chuka & Sharda", "Learn about Pilibhit Tiger Reserve, Chuka Beach, Sharda Sagar and the Terai landscape before your Golden Hut stay."],
+  ["nearby.html", "/nearby/", "Places near Pilibhit Tiger Reserve | Chuka & More", "Find nearby places around Puranpur and Pilibhit, including Chuka Beach, Sharda Sagar, Bifurcation and Mahof."],
+  ["gallery.html", "/gallery/", "Golden Hut Resort Photos | Rooms, Pool & Pilibhit", "See Golden Hut Resort photos of rooms, pool, gardens, cottages and nearby Pilibhit Tiger Reserve landscapes."],
+  ["contact.html", "/contact/", "Contact Golden Hut Resort Puranpur | Rooms & Safari", "Contact Golden Hut Resort near Puranpur for Standard or Premium room availability and Pilibhit safari planning."],
 ];
 
 const schema = (url, title, description, isHome) => ({
@@ -74,9 +76,8 @@ for (const [relativePath, route, title, description] of pages) {
     .replace(/\s*<meta name="twitter:[^"]+"[^>]*>/gi, "")
     .replace(/\s*<script type="application\/ld\+json" data-seo-schema>[\s\S]*?<\/script>/gi, "");
   const seo = `\n<link rel="canonical" href="${canonical}">\n<meta property="og:type" content="website">\n<meta property="og:title" content="${title}">\n<meta property="og:description" content="${description}">\n<meta property="og:url" content="${canonical}">\n<meta property="og:image" content="${imageUrl}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${title}">\n<meta name="twitter:description" content="${description}">\n<meta name="twitter:image" content="${imageUrl}">\n<script type="application/ld+json" data-seo-schema>${JSON.stringify(schema(canonical, title, description, route === "/"))}</script>`;
-  html = html.replace(/<meta name="description"[^>]*>/i, `<meta name="description" content="${description}">`).replace(/<img\b(?![^>]*\bdecoding=)[^>]*>/gi, (tag) => tag.replace(/\s*\/?>$/, ` decoding="async">`)).replace("</head>", `${seo}\n</head>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`).replace(/<meta name="description"[^>]*>/i, `<meta name="description" content="${description}">`).replace(/<img\b(?![^>]*\bdecoding=)[^>]*>/gi, (tag) => tag.replace(/\s*\/?>$/, ` decoding="async">`)).replace("</head>", `${seo}\n</head>`);
   html = html.replace(/(href="(?:\.\.\/)?(?:resort|safari|reserve|nearby|gallery|contact))\/index\.html"/g, "$1/\"");
-  if (!html.includes("G-HXJX96TV10")) html = html.replace(/<head>/i, `<head>\n<!-- Google tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id=G-HXJX96TV10"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-HXJX96TV10');\n</script>`);
   await fs.writeFile(file, html);
 }
 

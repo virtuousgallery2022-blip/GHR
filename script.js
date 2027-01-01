@@ -1,4 +1,3 @@
-if (!document.querySelector('script[src*="G-HXJX96TV10"]')) { window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', 'G-HXJX96TV10'); const ga4 = document.createElement('script'); ga4.async = true; ga4.src = 'https://www.googletagmanager.com/gtag/js?id=G-HXJX96TV10'; document.head.appendChild(ga4); }
 document.documentElement.classList.remove("no-js");
 
 const menuButton = document.querySelector("[data-menu]");

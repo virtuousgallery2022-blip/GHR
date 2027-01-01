@@ -10,7 +10,7 @@ The website is a buildless static HTML/CSS/JavaScript site. It is not Next.js, R
 2. Set the build command to `npm run build` and publish directory to `dist`. `netlify.toml` already contains these settings.
 3. In Netlify, open **Data & Storage → Database** and create a Netlify Database. Netlify automatically provides the database connection to Functions and applies migrations from `netlify/database/migrations/` during deploy.
 4. Add `RATE_LIMIT_SALT` from `.env.example` in Netlify Site configuration. It is recommended for a stable, rotatable rate-limit salt; if omitted, the Function falls back to the server-only `NETLIFY_DB_URL`. Never commit `.env`, database URLs or passwords.
-5. Set `SITE_URL` to the final HTTPS Netlify URL or custom domain and redeploy. This generates canonical URLs, Open Graph URLs, `robots.txt` and `sitemap.xml`.
+5. Set `SITE_URL` to `https://goldenhutresort.com` (or the final HTTPS domain you actually use) and redeploy. If an old `SITE_URL` value is already present in Netlify, update it; the build uses it for canonical URLs, Open Graph URLs, `robots.txt` and `sitemap.xml`.
 6. Keep the Netlify Function deployed from `netlify/functions/contact.cjs`.
 
 ## Netlify Forms fallback
